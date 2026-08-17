@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movie Server</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 15px;
+
+            background: #111;
+            color: white;
+
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            margin: auto;
+
+            background: #1c1c1c;
+
+            padding: 25px;
+
+            border-radius: 16px;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            margin: 0 0 25px;
+
+            text-align: center;
+
+            color: #aaa;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+
+            min-width: 0;
+
+            padding: 14px;
+
+            background: #292929;
+            color: white;
+
+            border: 1px solid #444;
+            border-radius: 9px;
+
+            outline: none;
+
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: orange;
+        }
+
+        button {
+            padding: 14px 20px;
+
+            background: orange;
+            color: white;
+
+            border: none;
+            border-radius: 9px;
+
+            font-weight: bold;
+            cursor: pointer;
+
+            white-space: nowrap;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .player {
+            display: none;
+
+            margin-top: 25px;
+        }
+
+        video {
+            width: 100%;
+
+            display: block;
+
+            background: black;
+
+            border-radius: 12px;
+        }
+
+        .movie-info {
+            margin-top: 15px;
+
+            padding: 15px;
+
+            background: #292929;
+
+            border-radius: 10px;
+
+            color: #aaa;
+
+            font-size: 13px;
+
+            word-break: break-all;
+        }
+
+        .error {
+            display: none;
+
+            margin-top: 20px;
+            padding: 15px;
+
+            background: #3a2020;
+
+            border-radius: 10px;
+
+            color: #ffaaaa;
+
+            line-height: 1.5;
+        }
+
+        .hint {
+            margin-top: 20px;
+
+            color: #777;
+
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .input-area {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Movie Server</h1>
+
+    <p class="subtitle">
+        Paste a movie URL below to play it directly in your browser.
+    </p>
+
+    <div class="input-area">
+
+        <input
+            id="movieUrl"
+            type="url"
+            placeholder="Paste movie URL here..."
+            autocomplete="off"
+        >
+
+        <button onclick="loadMovie()">
+            ▶ Load Movie
+        </button>
+
+    </div>
+
+    <div id="error" class="error"></div>
+
+    <div id="player" class="player">
+
+        <video
+            id="video"
+            controls
+            playsinline
+            preload="metadata"
+        >
+            Your browser does not support HTML5 video.
+        </video>
+
+        <div class="movie-info">
+            <strong>Movie URL:</strong>
+            <br>
+            <span id="currentUrl"></span>
+        </div>
+
+    </div>
+
+    <p class="hint">
+        Browser playback depends on your browser supporting the video's
+        container and codecs.
+    </p>
+
+</div>
+
+
+<script>
+
+function loadMovie() {
+
+    const input = document.getElementById("movieUrl");
+    const video = document.getElementById("video");
+    const player = document.getElementById("player");
+    const error = document.getElementById("error");
+    const currentUrl = document.getElementById("currentUrl");
+
+    const url = input.value.trim();
+
+    error.style.display = "none";
+
+    if (!url) {
+        error.textContent = "Please paste a movie URL first.";
+        error.style.display = "block";
+        return;
+    }
+
+    try {
+        new URL(url);
+    } catch {
+        error.textContent = "That doesn't appear to be a valid URL.";
+        error.style.display = "block";
+        return;
+    }
+
+    video.pause();
+
+    video.src = url;
+
+    currentUrl.textContent = url;
+
+    player.style.display = "block";
+
+    video.load();
+
+    video.play().catch(() => {
+        // Autoplay may be blocked by the browser.
+        // The user can press the play button manually.
+    });
+
+    video.onerror = function () {
+
+        error.textContent =
+            "The browser couldn't play this video. " +
+            "The server may be reachable, but your browser might not " +
+            "support the video's MKV container or codec.";
+
+        error.style.display = "block";
+    };
+}
+
+</script>
+
+</body>
+  </html>
